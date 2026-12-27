@@ -1,0 +1,2 @@
+Hiện tại đã có sẵn phần mềm automation tên Catalon Studio, họ cũng có 1 automation tester và đã viết sẵn 1 số automation test casesnhưng hiện mới ở mức UI testing cơ bản dùng Selenium.
+CV họ expected: integrate với GitHub — cụ thể là khi code được push lên, các UI test automation cũng tự động chạy để xác nhận mọi thứ vẫn ổn và nothing broke
