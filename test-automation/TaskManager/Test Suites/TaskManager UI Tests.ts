@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestSuiteEntity>
+   <description>UI regression tests for the Task Manager demo web</description>
+   <name>TaskManager UI Tests</name>
+   <tag></tag>
+   <isRerun>false</isRerun>
+   <mailRecipient></mailRecipient>
+   <numberOfRetry>0</numberOfRetry>
+   <retryStrategy>NONE</retryStrategy>
+   <retryInterval>60</retryInterval>
+   <configMap/>
+   <guid>b0000000-0000-4000-8000-000000000001</guid>
+   <testSuiteGuid>b0000001-0000-4000-8000-000000000001</testSuiteGuid>
+   <testCaseLink>
+      <guid>c0000001-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000001-0000-4000-8000-000000000001</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000002-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000002-0000-4000-8000-000000000002</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000003-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000003-0000-4000-8000-000000000003</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000004-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000004-0000-4000-8000-000000000004</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000005-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000005-0000-4000-8000-000000000005</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000006-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000006-0000-4000-8000-000000000006</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000007-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000007-0000-4000-8000-000000000007</testCaseGuid>
+   </testCaseLink>
+   <testCaseLink>
+      <guid>c0000008-0000-4000-8000-000000000001</guid>
+      <isMainCriticalTestCase>false</isMainCriticalTestCase>
+      <testCaseGuid>a0000008-0000-4000-8000-000000000008</testCaseGuid>
+   </testCaseLink>
+</TestSuiteEntity>
