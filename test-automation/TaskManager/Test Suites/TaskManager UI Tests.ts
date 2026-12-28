@@ -14,41 +14,57 @@
    <testCaseLink>
       <guid>c0000001-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000001-0000-4000-8000-000000000001</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Login - Wrong Password Shows Error</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000002-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000002-0000-4000-8000-000000000002</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Login - Valid Credentials Opens Task Page</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000003-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000003-0000-4000-8000-000000000003</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Access - Unauthenticated Redirects To Login</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000004-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000004-0000-4000-8000-000000000004</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Task - Add Task Appears In List</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000005-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000005-0000-4000-8000-000000000005</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Task - Empty Title Shows Error</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000006-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000006-0000-4000-8000-000000000006</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Task - Edit Task Updates Title</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000007-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000007-0000-4000-8000-000000000007</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Task - Delete Task Removes It</testCaseId>
    </testCaseLink>
    <testCaseLink>
       <guid>c0000008-0000-4000-8000-000000000001</guid>
       <isMainCriticalTestCase>false</isMainCriticalTestCase>
-      <testCaseGuid>a0000008-0000-4000-8000-000000000008</testCaseGuid>
+      <isRun>true</isRun>
+      <isReuseDriver>false</isReuseDriver>
+      <testCaseId>Test Cases/Logout - Returns To Login And Blocks Access</testCaseId>
    </testCaseLink>
 </TestSuiteEntity>

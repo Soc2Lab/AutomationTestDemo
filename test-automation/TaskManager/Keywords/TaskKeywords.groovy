@@ -7,7 +7,7 @@ import internal.GlobalVariable
 class TaskKeywords {
 
 	TestObject makeObject(String xpath) {
-		TestObject to = new TestObject(xpath)
+		TestObject to = new TestObject('DynamicObject-' + Math.abs(xpath.hashCode()))
 		to.addProperty('xpath', ConditionType.EQUALS, xpath)
 		return to
 	}
@@ -18,6 +18,10 @@ class TaskKeywords {
 
 	TestObject taskControl(String title, String testId) {
 		return makeObject("//*[@data-testid='task-item'][.//*[@data-testid='task-title' and normalize-space()='${title}']]//*[@data-testid='${testId}']")
+	}
+
+	TestObject editTaskControl(String testId) {
+		return makeObject("//*[@data-testid='task-item'][.//*[@data-testid='edit-task-input']]//*[@data-testid='${testId}']")
 	}
 
 	String uniqueTitle(String prefix) {

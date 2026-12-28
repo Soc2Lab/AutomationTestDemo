@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <GlobalVariableEntities>
    <description></description>
+   <id>default.glbl</id>
    <name>default</name>
    <tag></tag>
    <defaultProfile>true</defaultProfile>
-   <globalVariable>
-      <defaultValue>'http://localhost:3000'</defaultValue>
+   <GlobalVariableEntity>
       <description>Base URL of the web under test</description>
-      <id>506cdb8f-97df-49ae-98cc-4c34a5571967</id>
-      <masked>false</masked>
+      <initValue>'http://localhost:3000'</initValue>
       <name>baseUrl</name>
-   </globalVariable>
-   <globalVariable>
-      <defaultValue>'demo'</defaultValue>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
       <description>Demo account username</description>
-      <id>d5071a30-3752-411d-b7c1-f8e0a1c5b1a1</id>
-      <masked>false</masked>
+      <initValue>'demo'</initValue>
       <name>username</name>
-   </globalVariable>
-   <globalVariable>
-      <defaultValue>'demo123'</defaultValue>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
       <description>Demo account password</description>
-      <id>ca09edee-d7b7-4554-b337-564ae0a67f7d</id>
-      <masked>false</masked>
+      <initValue>'demo123'</initValue>
       <name>password</name>
-   </globalVariable>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
 </GlobalVariableEntities>
