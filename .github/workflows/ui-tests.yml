@@ -71,6 +71,12 @@ jobs:
               -apiKey="${{ secrets.KATALON_API_KEY }}" \
               -reportFolder=/tmp/katalon_report
 
+      # Files written inside the Katalon container are owned by root; hand them
+      # back to the runner user so later steps can read/zip them.
+      - name: Fix report permissions
+        if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/katalon-report" || true
+
       - name: Summarize Katalon results
         if: always()
         run: |
@@ -87,7 +93,7 @@ jobs:
           path: ${{ runner.temp }}/katalon-report/**/JUnit_Report.xml
           reporter: java-junit
           fail-on-error: false
-          fail-on-failure: false
+          fail-on-empty: false
 
       - name: Comment failure report on PR
         if: ${{ always() && failure() && github.event_name == 'pull_request' }}
