@@ -68,8 +68,12 @@ hoặc bấm tay (workflow_dispatch):
    (dữ liệu ghi ra file tạm của máy chạy CI — không deploy web lên server nào).
 2. Chạy bộ test Katalon bằng Docker image `katalonstudio/katalon` (có sẵn `katalonc` và Chrome),
    trình duyệt `Chrome (headless)`, trỏ vào web vừa dựng qua `--network host`.
-3. Upload thư mục báo cáo Katalon làm artifact `katalon-reports` (tải về trong tab Actions).
-   Job fail nếu có test fail.
+3. Tóm tắt kết quả vào **Job Summary** (bảng PASS/FAIL từng test, lý do lỗi, ảnh chụp khi fail),
+   publish từng test lên tab **Checks** của Pull Request (JUnit), và khi fail thì tự bình luận
+   báo cáo lỗi vào Pull Request.
+4. Upload thư mục báo cáo Katalon (CSV, HTML, `execution0.log`, ảnh chụp khi fail) làm artifact
+   `katalon-reports` (tải về trong tab Actions).
+   Katalon trả exit code khác 0 khi có test fail → job tự đỏ; tất cả pass → job xanh.
 
 Cần chuẩn bị một lần:
 
