@@ -10,6 +10,7 @@ bước sau: thêm workflow GitHub Actions để mỗi lần push code, bộ tes
 web/                          # Next.js 15 (App Router, TypeScript, Tailwind, shadcn-style UI)
 test-automation/TaskManager/  # Project Katalon Studio 11.8 (mở TaskManager.prj)
 docs/superpowers/             # Thiết kế và kế hoạch triển khai
+docs/huong-dan-cho-nguoi-moi.pdf  # Hướng dẫn cấu trúc dự án + cách viết test cho người mới
 ```
 
 ## Yêu cầu
@@ -57,6 +58,30 @@ Bộ test giả định web đang chạy ở `GlobalVariable.baseUrl` (khai báo
 ```
 
 Báo cáo kết quả nằm trong `test-automation/TaskManager/Reports/`.
+
+## CI — GitHub Actions
+
+Workflow `.github/workflows/ui-tests.yml` chạy mỗi khi push lên `main`, khi mở Pull Request
+hoặc bấm tay (workflow_dispatch):
+
+1. Cài Node 24 + pnpm, build web Next.js và khởi động web ở `http://localhost:3000`
+   (dữ liệu ghi ra file tạm của máy chạy CI — không deploy web lên server nào).
+2. Chạy bộ test Katalon bằng Docker image `katalonstudio/katalon` (có sẵn `katalonc` và Chrome),
+   trình duyệt `Chrome (headless)`, trỏ vào web vừa dựng qua `--network host`.
+3. Upload thư mục báo cáo Katalon làm artifact `katalon-reports` (tải về trong tab Actions).
+   Job fail nếu có test fail.
+
+Cần chuẩn bị một lần:
+
+- Tạo API key trong tài khoản Katalon (Katalon TestOps/Studio → Account → API Keys).
+- Trên GitHub repo: **Settings → Secrets and variables → Actions → New repository secret**,
+  tên `KATALON_API_KEY`, giá trị là API key vừa tạo.
+- Tài khoản Katalon dùng API key phải còn giấy phép Katalon Runtime Engine (bản Trial
+  Enterprise 29 ngày có bao gồm; hết hạn thì cần gia hạn/mua).
+
+Chạy bộ test với môi trường khác (khi web đã deploy ở URL khác): thêm một Profile trong
+Katalon (`Profiles → New Profile`, khai báo `baseUrl` mới) rồi đổi `-executionProfile` trong
+workflow, không cần sửa script test.
 
 ## 8 test case trong Test Suite `TaskManager UI Tests`
 

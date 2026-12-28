@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hướng dẫn cấu trúc dự án — Task Manager</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1f2937; margin: 0;
+  }
+  h1 { font-size: 22pt; color: #1e3a8a; margin: 0 0 4px; }
+  .subtitle { color: #6b7280; font-size: 11pt; margin-bottom: 18px; }
+  h2 {
+    font-size: 14.5pt; color: #1e3a8a; margin: 22px 0 8px;
+    padding-bottom: 4px; border-bottom: 2px solid #dbeafe;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; color: #1d4ed8; margin: 14px 0 6px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  code {
+    font-family: Consolas, "Courier New", monospace; font-size: 9.3pt;
+    background: #f1f5f9; padding: 1px 4px; border-radius: 3px; color: #be123c;
+  }
+  pre {
+    font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+    background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px;
+    line-height: 1.45; white-space: pre-wrap; margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  pre .c { color: #94a3b8; }
+  pre .k { color: #93c5fd; }
+  pre .s { color: #86efac; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.8pt; page-break-inside: avoid; }
+  th { background: #1e3a8a; color: #fff; text-align: left; padding: 6px 8px; font-weight: 600; }
+  td { border: 1px solid #cbd5e1; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .box {
+    background: #eff6ff; border-left: 4px solid #2563eb; padding: 8px 12px;
+    border-radius: 4px; margin: 8px 0; page-break-inside: avoid;
+  }
+  .warn { background: #fffbeb; border-left-color: #d97706; }
+  .ok { background: #f0fdf4; border-left-color: #16a34a; }
+  .tree {
+    font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 10px 14px; line-height: 1.5; white-space: pre; margin: 8px 0;
+    page-break-inside: avoid;
+  }
+  .tree b { color: #1e3a8a; }
+  .tree .cm { color: #64748b; }
+  .steps { counter-reset: step; list-style: none; margin-left: 0; }
+  .steps > li { position: relative; padding-left: 34px; margin: 9px 0; page-break-inside: avoid; }
+  .steps > li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 0; top: 0;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #2563eb; color: #fff; font-weight: 700; font-size: 10pt;
+    text-align: center; line-height: 22px;
+  }
+  .flow { display: flex; gap: 6px; margin: 10px 0; page-break-inside: avoid; }
+  .flow div {
+    flex: 1; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 6px;
+    padding: 8px 6px; text-align: center; font-size: 9.3pt; font-weight: 600; color: #1e3a8a;
+  }
+  .flow small { display: block; font-size: 8.3pt; font-weight: 400; color: #475569; margin-top: 2px; }
+  .pagebreak { page-break-before: always; }
+  .muted { color: #64748b; font-size: 9.3pt; }
+  .cover { padding-top: 30px; }
+  .toc td { border: none; padding: 3px 6px; background: none !important; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Hướng dẫn cho người mới</h1>
+  <div class="subtitle">Cấu trúc dự án Task Manager · Web Next.js + UI test Katalon Studio 11.8</div>
+
+  <div class="box">
+    <b>Đọc xong tài liệu này bạn sẽ biết:</b> dự án gồm những phần nào, mỗi thư mục làm gì,
+    một test được viết ra sao từ đầu đến cuối, và cách chạy – đọc kết quả.
+  </div>
+
+  <h2>Mục lục</h2>
+  <table class="toc">
+    <tr><td>1. Dự án này để làm gì</td></tr>
+    <tr><td>2. Bức tranh tổng thể — 2 phần, 1 điểm gặp nhau</td></tr>
+    <tr><td>3. Cấu trúc thư mục và giải thích từng phần</td></tr>
+    <tr><td>4. Hợp đồng <code>data-testid</code> giữa web và test</td></tr>
+    <tr><td>5. Một test gồm những gì (giải phẫu)</td></tr>
+    <tr><td>6. Quy trình viết một test mới — 6 bước</td></tr>
+    <tr><td>7. Ví dụ đầy đủ: viết test "Sửa task"</td></tr>
+    <tr><td>8. Cách chạy và đọc kết quả</td></tr>
+    <tr><td>9. Quy ước khi viết test</td></tr>
+    <tr><td>10. Lỗi thường gặp và cách xử lý</td></tr>
+  </table>
+
+  <div class="flow">
+    <div>1 Viết web<small>Next.js</small></div>
+    <div>2 Bật web local<small>localhost:3000</small></div>
+    <div>3 Katalon mở Chrome<small>tự bấm theo kịch bản</small></div>
+    <div>4 Xem report<small>PASS / FAIL từng bước</small></div>
+  </div>
+</div>
+
+<div class="pagebreak"></div>
+
+<h2>1. Dự án này để làm gì</h2>
+<p>
+  Đây là một bản demo thu nhỏ: một <b>web quản lý công việc</b> (đăng nhập, thêm / sửa / xóa task)
+  và một <b>bộ test tự động UI</b> dùng Katalon Studio để kiểm tra web đó hoạt động đúng.
+  Test sẽ tự mở Chrome, tự bấm như một người dùng thật, rồi báo PASS hay FAIL cho từng bước.
+</p>
+<table>
+  <tr><th>Thành phần</th><th>Nằm ở đâu</th><th>Vai trò</th></tr>
+  <tr><td>Web demo</td><td><code>web/</code></td><td>Ứng dụng Next.js 15 (TypeScript, Tailwind) — thứ được đem đi kiểm tra</td></tr>
+  <tr><td>Bộ test UI</td><td><code>test-automation/TaskManager/</code></td><td>Project Katalon Studio 11.8 — chứa test</td></tr>
+  <tr><td>Tài liệu</td><td><code>docs/</code></td><td>Thiết kế, kế hoạch, hướng dẫn này</td></tr>
+  <tr><td>Tài khoản demo</td><td>username <code>demo</code>, password <code>demo123</code></td><td>Khai báo trong Profile của Katalon</td></tr>
+</table>
+
+<h2>2. Bức tranh tổng thể — 2 phần, 1 điểm gặp nhau</h2>
+<p>Web và bộ test là hai thứ <b>tách rời nhau</b>. Chúng chỉ gặp nhau ở hai điểm:</p>
+<ul>
+  <li><b>Địa chỉ web</b> (<code>http://localhost:3000</code>) — test lấy từ biến <code>GlobalVariable.baseUrl</code> trong Profile, không hardcode.</li>
+  <li><b>Hợp đồng <code>data-testid</code></b> — các phần tử trên web được gắn nhãn cố định; test tìm phần tử theo nhãn đó, không tìm theo chữ hiển thị.</li>
+</ul>
+<div class="box">
+  <b>Vì sao tách như vậy?</b> Đổi giao diện (chữ, màu, class CSS) không làm hỏng test; đổi môi trường chỉ cần sửa <code>baseUrl</code> một chỗ.
+</div>
+
+<h2>3. Cấu trúc thư mục và giải thích từng phần</h2>
+<div class="tree"><b>Automation-Testing/</b>
+├── README.md                      <span class="cm"># cách chạy nhanh</span>
+├── docs/                          <span class="cm"># thiết kế, kế hoạch, hướng dẫn (file này)</span>
+├── web/                           <span class="cm"># WEB DEMO (Next.js)</span>
+│   ├── app/
+│   │   ├── page.tsx               <span class="cm"># trang "/" — chặn nếu chưa đăng nhập, hiện bảng task</span>
+│   │   ├── login/page.tsx         <span class="cm"># trang "/login"</span>
+│   │   └── api/                   <span class="cm"># backend nhỏ: login, logout, tasks</span>
+│   ├── components/                <span class="cm"># giao diện: login-form, task-board, ui/*</span>
+│   ├── lib/                       <span class="cm"># auth.ts (phiên), tasks.ts (lưu file JSON)</span>
+│   └── data/tasks.json            <span class="cm"># dữ liệu task (tự sinh, không commit)</span>
+└── test-automation/
+    └── <b>TaskManager/</b>              <span class="cm"># PROJECT KATALON (mở file TaskManager.prj)</span>
+        ├── TaskManager.prj        <span class="cm"># file project — mở bằng Katalon Studio</span>
+        ├── Profiles/default.glbl  <span class="cm"># biến dùng chung: baseUrl, username, password</span>
+        ├── Object Repository/     <span class="cm"># KHO PHẦN TỬ — mỗi file .rs là 1 phần tử web</span>
+        │   ├── Page_Login/        <span class="cm"># theo từng màn hình</span>
+        │   └── Page_Tasks/
+        ├── Keywords/              <span class="cm"># HÀNH ĐỘNG DÙNG LẠI (TaskKeywords.groovy)</span>
+        ├── Test Cases/            <span class="cm"># KỊCH BẢN — mỗi file .tc là 1 test</span>
+        ├── Scripts/               <span class="cm"># CODE của test — Scripts/&lt;tên test&gt;/Script*.groovy</span>
+        ├── Test Suites/           <span class="cm"># danh sách test chạy cùng nhau</span>
+        ├── Reports/               <span class="cm"># kết quả các lần chạy (tự sinh, không commit)</span>
+        └── settings/, build.gradle, console.properties  <span class="cm"># cấu hình Katalon</span>
+</div>
+
+<h3>Giải thích các thư mục quan trọng của Katalon</h3>
+<table>
+  <tr><th>Thư mục</th><th>Chứa gì</th><th>Khi nào sửa</th></tr>
+  <tr><td><b>Profiles</b></td><td>Biến toàn cục: <code>baseUrl</code>, <code>username</code>, <code>password</code>. Trong script gọi bằng <code>GlobalVariable.baseUrl</code>.</td><td>Khi đổi địa chỉ web hoặc tài khoản</td></tr>
+  <tr><td><b>Object Repository</b></td><td>Mỗi file <code>.rs</code> mô tả <i>một</i> phần tử trên web (ô nhập, nút bấm, thông báo) bằng xpath theo <code>data-testid</code>. Chia theo màn hình: <code>Page_Login</code>, <code>Page_Tasks</code>.</td><td>Khi cần tìm phần tử mới trên web</td></tr>
+  <tr><td><b>Keywords</b></td><td>File <code>TaskKeywords.groovy</code> — các <i>hành động dùng lại</i>: <code>login()</code>, <code>addTask()</code>, <code>deleteTask()</code>, và các hàm dựng phần tử động theo dữ liệu (<code>taskItem()</code>, <code>taskControl()</code>, <code>editTaskControl()</code>).</td><td>Khi một thao tác được nhiều test dùng chung</td></tr>
+  <tr><td><b>Test Cases</b> + <b>Scripts</b></td><td>Mỗi test là một file <code>.tc</code> (tên + mã định danh) đi kèm một thư mục cùng tên trong <code>Scripts/</code> chứa code Groovy của test đó.</td><td>Khi viết test mới hoặc sửa test</td></tr>
+  <tr><td><b>Test Suites</b></td><td>File <code>TaskManager UI Tests.ts</code> — danh sách 8 test chạy lần lượt. Bấm Run trên suite là chạy hết.</td><td>Khi thêm test mới vào bộ chạy</td></tr>
+  <tr><td><b>Reports</b></td><td>Kết quả mỗi lần chạy: file CSV, HTML, file log chi tiết <code>execution0.log</code>.</td><td>Chỉ đọc, không sửa</td></tr>
+</table>
+
+<h3>Bên trong web demo — những gì người viết test cần biết</h3>
+<ul>
+  <li><b>Trang <code>/login</code></b>: hai ô Username / Password, nút Log In. Sai tài khoản → ở lại trang, hiện thông báo <i>Invalid username or password</i>.</li>
+  <li><b>Trang <code>/</code></b>: chỉ vào được khi đã đăng nhập (chưa đăng nhập bị chuyển về <code>/login</code>). Có nút Log Out, ô thêm task, danh sách task; mỗi task có nút Edit (biến dòng thành ô nhập + Save / Cancel) và nút Delete. Bỏ trống tiêu đề → hiện <i>Title is required</i>. Chưa có task → hiện <i>No tasks yet. Add your first task above.</i></li>
+  <li><b>Dữ liệu</b> lưu ở file JSON, đường dẫn đổi được bằng biến môi trường <code>DATA_FILE</code> (mặc định <code>web/data/tasks.json</code>).</li>
+</ul>
+
+<div class="pagebreak"></div>
+
+<h2>4. Hợp đồng <code>data-testid</code> giữa web và test</h2>
+<p>
+  Mỗi phần tử mà test cần thao tác đều có thuộc tính <code>data-testid="..."</code> trong code web.
+  Test tìm phần tử bằng <b>đúng nhãn này</b>. Đây là "hợp đồng": <b>không đổi tên</b> các nhãn sau khi test đã dùng, nếu buộc phải đổi thì phải sửa cả Object Repository.
+</p>
+<table>
+  <tr><th>Màn hình</th><th><code>data-testid</code></th><th>Dùng để</th></tr>
+  <tr><td rowspan="4"><code>/login</code></td><td><code>login-username</code></td><td>Ô nhập tên đăng nhập</td></tr>
+  <tr><td><code>login-password</code></td><td>Ô nhập mật khẩu</td></tr>
+  <tr><td><code>login-button</code></td><td>Nút Log In</td></tr>
+  <tr><td><code>login-error</code></td><td>Thông báo đăng nhập sai</td></tr>
+  <tr><td rowspan="4"><code>/</code></td><td><code>logout-button</code></td><td>Nút Log Out</td></tr>
+  <tr><td><code>new-task-input</code> · <code>add-task-button</code></td><td>Ô nhập và nút thêm task</td></tr>
+  <tr><td><code>task-error</code></td><td>Thông báo lỗi tiêu đề rỗng (khi thêm hoặc khi sửa)</td></tr>
+  <tr><td><code>empty-state</code></td><td>Dòng "No tasks yet…" khi chưa có task</td></tr>
+  <tr><td rowspan="4">Mỗi dòng task</td><td><code>task-item</code> (kèm <code>data-task-id</code>)</td><td>Cả dòng task</td></tr>
+  <tr><td><code>task-title</code> · <code>edit-task-button</code> · <code>delete-task-button</code></td><td>Tiêu đề, nút Sửa, nút Xóa</td></tr>
+  <tr><td><code>edit-task-input</code> · <code>save-task-button</code> · <code>cancel-edit-button</code></td><td>Hiện ra khi dòng đang ở chế độ sửa</td></tr>
+</table>
+<div class="box">
+  Trong Object Repository, ví dụ file <code>Page_Login/input_Username.rs</code> chính là xpath
+  <code>//*[@data-testid = 'login-username']</code>.
+</div>
+
+<h2>5. Một test gồm những gì (giải phẫu)</h2>
+<p>Một test hoàn chỉnh gồm 4 mảnh ghép, xếp từ dưới lên:</p>
+<table>
+  <tr><th>Lớp</th><th>File</th><th>Ví dụ</th><th>Ai sửa</th></tr>
+  <tr><td>1. Phần tử web</td><td><code>Object Repository/Page_Tasks/button_Logout.rs</code></td><td>xpath <code>//*[@data-testid = 'logout-button']</code></td><td>Khi web có phần tử mới</td></tr>
+  <tr><td>2. Hành động dùng lại</td><td><code>Keywords/TaskKeywords.groovy</code></td><td><code>login(user, pass)</code>, <code>addTask(title)</code></td><td>Khi thao tác lặp lại từ 2 test trở lên</td></tr>
+  <tr><td>3. Kịch bản test</td><td><code>Test Cases/&lt;tên&gt;.tc</code> + <code>Scripts/&lt;tên&gt;/Script*.groovy</code></td><td>mở Chrome → đăng nhập → thêm task → kiểm tra → dọn dữ liệu</td><td>Khi viết test mới</td></tr>
+  <tr><td>4. Bộ chạy</td><td><code>Test Suites/TaskManager UI Tests.ts</code></td><td>liệt kê test để bấm Run chạy hết</td><td>Khi thêm test mới</td></tr>
+</table>
+<p>Code của một test luôn theo khuôn 4 phần:</p>
+<pre><span class="c">// (1) Chuẩn bị: mở trình duyệt, đăng nhập</span>
+CustomKeywords.'TaskKeywords.openLoginPage'()
+CustomKeywords.'TaskKeywords.login'(GlobalVariable.username, GlobalVariable.password)
+
+<span class="c">// (2) Thao tác: làm điều cần kiểm tra</span>
+CustomKeywords.'TaskKeywords.addTask'(title)
+
+<span class="c">// (3) Kiểm tra: khẳng định kết quả đúng như mong đợi</span>
+WebUI.verifyElementText(CustomKeywords.'TaskKeywords.taskControl'(title, 'task-title'), title)
+
+<span class="c">// (4) Dọn dẹp: đóng trình duyệt, xóa dữ liệu test đã tạo</span>
+CustomKeywords.'TaskKeywords.deleteTask'(title)
+WebUI.closeBrowser()</pre>
+
+<div class="pagebreak"></div>
+
+<h2>6. Quy trình viết một test mới — 6 bước</h2>
+<ol class="steps">
+  <li><b>Viết kịch bản bằng lời.</b> Ghi rõ: bắt đầu ở đâu, làm gì, thấy gì thì đúng. Ví dụ: <i>"Đăng nhập → thêm task → bấm Edit → đổi tiêu đề → Save → danh sách hiện tiêu đề mới, tiêu đề cũ biến mất."</i></li>
+  <li><b>Kiểm tra phần tử đã có trong Object Repository chưa.</b> Mở trang web, xem phần tử cần dùng có <code>data-testid</code> chưa. Thiếu thì phải thêm <code>data-testid</code> vào web trước (và ghi vào bảng hợp đồng ở mục 4).</li>
+  <li><b>Thêm phần tử vào Object Repository.</b> Chưa có file <code>.rs</code> cho phần tử đó thì tạo mới: chuột phải thư mục <code>Page_…</code> → New → Web Element, đặt tên theo quy ước <code>loại_tên</code> (ví dụ <code>button_Save</code>, <code>text_Error</code>), chọn thuộc tính <code>data-testid</code> bằng đúng nhãn.</li>
+  <li><b>Viết (hoặc thêm) keyword nếu thao tác sẽ dùng lại.</b> Một thao tác chỉ xuất hiện trong 1 test thì viết thẳng trong test; từ 2 test trở lên thì đưa vào <code>TaskKeywords.groovy</code>. Phần tử phụ thuộc dữ liệu (dòng task theo tiêu đề) thì dùng hàm dựng động <code>taskItem(title)</code> / <code>taskControl(title, 'tên-testid')</code>.</li>
+  <li><b>Tạo Test Case.</b> Trong Katalon: chuột phải <code>Test Cases</code> → New → Test Case, đặt tên theo quy ước <code>Nhóm - Hành vi mong đợi</code> (ví dụ <i>Task - Delete Task Removes It</i>). Viết code theo khuôn 4 phần ở mục 5. Dùng tiêu đề duy nhất: <code>CustomKeywords.'TaskKeywords.uniqueTitle'('Delete')</code> để không đụng dữ liệu cũ, và nhớ xóa task đã tạo trước khi đóng trình duyệt.</li>
+  <li><b>Thêm vào Test Suite và chạy.</b> Mở <code>Test Suites → TaskManager UI Tests</code>, thêm test vừa tạo (Add), bấm ▶ chạy bằng Chrome, xem bảng Result.</li>
+</ol>
+
+<div class="box ok">
+  <b>Nguyên tắc vàng:</b> mỗi test phải <b>tự đứng một mình</b> — tự đăng nhập, tự tạo dữ liệu với tiêu đề riêng, tự dọn dữ liệu của mình. Không test nào được phụ thuộc vào test khác hay dữ liệu còn sót từ lần chạy trước.
+</div>
+
+<h2>7. Ví dụ đầy đủ: viết test "Sửa task cập nhật tiêu đề"</h2>
+<p><b>Kịch bản:</b> đăng nhập → thêm task → bấm Edit → nhập tiêu đề mới → Save → thấy tiêu đề mới, tiêu đề cũ không còn → xóa task.</p>
+
+<h3>Bước 1–3: phần tử cần dùng</h3>
+<p>Các phần tử sau đã có sẵn trong Object Repository:</p>
+<ul>
+  <li><code>Page_Login/input_Username</code>, <code>input_Password</code>, <code>button_Login</code></li>
+  <li><code>Page_Tasks/input_NewTask</code>, <code>button_AddTask</code></li>
+  <li>Phần tử trong dòng task (dựng động theo tiêu đề): <code>edit-task-button</code>, <code>edit-task-input</code>, <code>save-task-button</code>, <code>task-title</code></li>
+</ul>
+
+<h3>Bước 4: keyword dùng lại (đã có trong TaskKeywords.groovy)</h3>
+<pre><span class="c">// Tìm dòng task theo tiêu đề hiển thị</span>
+TestObject taskItem(String title) {
+    return makeObject("//*[@data-testid='task-item'][.//*[@data-testid='task-title' and normalize-space()='${title}']]")
+}
+
+<span class="c">// Tìm nút / ô nằm bên trong dòng task có tiêu đề đó</span>
+TestObject taskControl(String title, String testId) {
+    return makeObject("//*[@data-testid='task-item'][.//*[@data-testid='task-title' and normalize-space()='${title}']]//*[@data-testid='${testId}']")
+}
+
+<span class="c">// Khi dòng đang sửa, tiêu đề bị thay bằng ô nhập → tìm theo chính ô nhập đó</span>
+TestObject editTaskControl(String testId) {
+    return makeObject("//*[@data-testid='task-item'][.//*[@data-testid='edit-task-input']]//*[@data-testid='${testId}']")
+}</pre>
+<p class="muted">
+  Vì sao không dùng <code>taskControl</code> cho ô nhập lúc sửa? Vì ở chế độ sửa, tiêu đề cũ không còn hiển thị trên màn hình nên xpath "tìm theo tiêu đề cũ" không khớp — đây chính là lỗi mình từng gặp và đã sửa bằng <code>editTaskControl</code>.
+</p>
+
+<h3>Bước 5: code test (Scripts/Task - Edit Task Updates Title)</h3>
+<pre>String title = CustomKeywords.'TaskKeywords.uniqueTitle'('Edit')
+String updated = title + ' updated'
+
+CustomKeywords.'TaskKeywords.openLoginPage'()
+CustomKeywords.'TaskKeywords.login'(GlobalVariable.username, GlobalVariable.password)
+CustomKeywords.'TaskKeywords.addTask'(title)
+
+WebUI.click(CustomKeywords.'TaskKeywords.taskControl'(title, 'edit-task-button'))
+WebUI.waitForElementVisible(CustomKeywords.'TaskKeywords.editTaskControl'('edit-task-input'), 10)
+WebUI.setText(CustomKeywords.'TaskKeywords.editTaskControl'('edit-task-input'), updated)
+WebUI.click(CustomKeywords.'TaskKeywords.editTaskControl'('save-task-button'))
+
+WebUI.waitForElementVisible(CustomKeywords.'TaskKeywords.taskItem'(updated), 10)
+WebUI.verifyElementNotPresent(CustomKeywords.'TaskKeywords.taskItem'(title), 5)
+
+CustomKeywords.'TaskKeywords.deleteTask'(updated)
+WebUI.closeBrowser()</pre>
+<p class="muted">
+  Đọc từng dòng: tạo tiêu đề duy nhất → đăng nhập → thêm task → bấm Edit của đúng dòng đó → chờ ô nhập hiện ra → gõ tiêu đề mới → bấm Save → chờ tiêu đề mới xuất hiện → xác nhận tiêu đề cũ đã mất → xóa task → đóng trình duyệt.
+  Chú ý: các lệnh <code>waitFor…</code> có mặt vì giao diện cập nhật bất đồng bộ sau khi gọi API — luôn chờ phần tử xuất hiện thay vì ngủ cố định.
+</p>
+
+<h3>Bước 6: đưa vào Test Suite</h3>
+<p>Trong file <code>Test Suites/TaskManager UI Tests.ts</code>, test được thêm bằng một khối trỏ tới <b>đường dẫn hiển thị</b> của test (không phải mã GUID):</p>
+<pre>&lt;testCaseLink&gt;
+   &lt;isRun&gt;true&lt;/isRun&gt;
+   &lt;testCaseId&gt;Test Cases/Task - Edit Task Updates Title&lt;/testCaseId&gt;
+&lt;/testCaseLink&gt;</pre>
+
+<div class="pagebreak"></div>
+
+<h2>8. Cách chạy và đọc kết quả</h2>
+<h3>Chạy web (bắt buộc phải chạy trước khi test)</h3>
+<pre><span class="c"># Mở terminal tại thư mục web/</span>
+corepack pnpm install        <span class="c"># lần đầu</span>
+corepack pnpm build          <span class="c"># lần đầu hoặc sau khi sửa code web</span>
+corepack pnpm start          <span class="c"># web chạy ở http://localhost:3000</span></pre>
+<p class="muted">Mở <code>http://localhost:3000</code> trong trình duyệt để xem tận mắt: đăng nhập bằng <code>demo</code> / <code>demo123</code>.</p>
+
+<h3>Chạy test</h3>
+<ol>
+  <li>Mở Katalon Studio → <b>Open Project</b> → chọn <code>test-automation/TaskManager/TaskManager.prj</code>.</li>
+  <li>Trong Tests Explorer: mở <code>Test Suites</code> → nháy đúp <b>TaskManager UI Tests</b>.</li>
+  <li>Đảm bảo thanh công cụ đang chọn trình duyệt <b>Chrome</b> (mũi tên cạnh nút ▶), rồi bấm <b>▶</b>. Chrome tự mở và tự bấm theo từng test (khoảng 1–2 phút cho cả 8 test).</li>
+</ol>
+<div class="box warn">
+  <b>Lưu ý:</b> sau khi sửa file nằm ngoài Katalon (Profile, Keyword, Test Case), hãy <b>đóng và mở lại Katalon Studio</b> để nó nạp lại. Thường xuyên xem tab <b>Console</b> / <b>Problems</b> nếu kết quả không như mong đợi.
+</div>
+
+<h3>Đọc kết quả</h3>
+<ul>
+  <li><b>Tab Result</b> trong Katalon: PASS (xanh) / FAILED (đỏ) cho từng test và từng bước.</li>
+  <li><b>Thư mục Reports</b>: mỗi lần chạy sinh một thư mục tên theo thời điểm (ví dụ <code>Reports/20261227_220601/</code>), bên trong có:
+    <ul>
+      <li><code>*.csv</code> — bảng gọn: từng bước, thời gian, trạng thái.</li>
+      <li><code>*.html</code> — báo cáo đẹp, mở bằng trình duyệt.</li>
+      <li><code>execution0.log</code> — chi tiết log; khi FAIL, tìm chữ <code>FAILED</code> hoặc <code>Caused by</code> để biết lý do thật.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>9. Quy ước khi viết test</h2>
+<table>
+  <tr><th>Quy ước</th><th>Lý do</th></tr>
+  <tr><td>Tìm phần tử bằng <code>data-testid</code>, không dùng chữ hiển thị hay class CSS</td><td>Giao diện đổi chữ / đổi style không làm hỏng test</td></tr>
+  <tr><td>Không viết <code>http://localhost:3000</code> trong script — dùng <code>GlobalVariable.baseUrl</code></td><td>Đổi địa chỉ chỉ sửa một chỗ trong Profile</td></tr>
+  <tr><td>Tên test: <code>Nhóm - Hành vi mong đợi</code> (vd: <i>Task - Delete Task Removes It</i>)</td><td>Nhìn tên là biết test kiểm tra gì, lọc dễ</td></tr>
+  <tr><td>Tên phần tử trong Object Repository: <code>loại_tên</code> (vd: <code>button_LogOut</code>, <code>text_LoginError</code>)</td><td>Thống nhất, dễ tìm</td></tr>
+  <tr><td>Mỗi test tự đăng nhập, tự tạo dữ liệu với tiêu đề duy nhất (<code>uniqueTitle</code>), tự dọn</td><td>Chạy lại bao nhiêu lần cũng không đụng dữ liệu cũ, chạy riêng lẻ được</td></tr>
+  <tr><td>Thao tác dùng từ 2 test trở lên → đưa vào <code>TaskKeywords.groovy</code></td><td>Không lặp code, sửa một chỗ áp dụng mọi test</td></tr>
+  <tr><td>Chờ phần tử bằng <code>waitFor…</code>, không dùng <code>sleep</code> cố định</td><td>Test nhanh hơn và ít flaky (lúc đỏ lúc xanh vô cớ)</td></tr>
+  <tr><td>Phần tử phụ thuộc dữ liệu → dựng đối tượng động (<code>taskItem</code>, <code>taskControl</code>), không tạo hàng chục file <code>.rs</code></td><td>Một hàm dùng cho mọi tiêu đề task</td></tr>
+</table>
+
+<h2>10. Lỗi thường gặp và cách xử lý</h2>
+<table>
+  <tr><th>Hiện tượng / thông báo</th><th>Nguyên nhân</th><th>Cách xử lý</th></tr>
+  <tr><td><code>Unable to open browser… No driver is set for execution</code></td><td>Bấm Run mà chưa chọn trình duyệt</td><td>Chọn Chrome ở mũi tên cạnh nút ▶ (hoặc Project → Settings → Execution → WebUI → Default browser = Chrome)</td></tr>
+  <tr><td><code>No such property: baseUrl for class: internal.GlobalVariable</code></td><td>Profile chưa được nạp / sai định dạng biến</td><td>Kiểm tra <code>Profiles/default.glbl</code> có 3 khối <code>&lt;GlobalVariableEntity&gt;</code>, rồi đóng và mở lại Katalon</td></tr>
+  <tr><td><code>Test case: … not found</code> khi chạy suite</td><td>Test Suite trỏ sai mã test</td><td><code>&lt;testCaseId&gt;</code> phải là <code>Test Cases/&lt;tên test&gt;</code></td></tr>
+  <tr><td>Không mở được web / mọi bước đầu fail</td><td>Web chưa chạy</td><td>Chạy <code>corepack pnpm start</code> trong <code>web/</code>, mở thử <code>http://localhost:3000</code></td></tr>
+  <tr><td><code>WebElementNotFoundException</code></td><td>Selector không khớp phần tử</td><td>Kiểm tra <code>data-testid</code> trên web và trong file <code>.rs</code>; kiểm tra phần tử có đang ở trạng thái khác không (vd: đang sửa thì tiêu đề ẩn đi)</td></tr>
+  <tr><td>Test xanh hôm nay, đỏ hôm sau (flaky)</td><td>Chờ thiếu, phụ thuộc dữ liệu cũ</td><td>Dùng <code>waitForElementVisible/NotPresent</code>; dùng tiêu đề duy nhất; dọn task trong test</td></tr>
+  <tr><td>Task rác còn lại sau khi test fail giữa chừng</td><td>Các dòng dọn dẹp cuối test không chạy tới</td><td>Xóa tay trên web; khi viết test nên cố gắng đặt bước dọn dẹp ngay khi không cần task nữa</td></tr>
+</table>
+
+<div class="box">
+  <b>Tóm tắt một câu:</b> Web gắn nhãn <code>data-testid</code> → Object Repository ghi lại nhãn → Keyword gói thao tác → Test Case chỉ mô tả kịch bản và kiểm tra → Test Suite gom lại để bấm Run. Muốn thêm test mới: làm đúng 6 bước ở mục 6.
+</div>
+
+</body>
+</html>

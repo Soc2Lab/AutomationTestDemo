@@ -1,0 +1,80 @@
+name: UI Tests (Katalon)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install web dependencies
+        working-directory: web
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Build web
+        working-directory: web
+        run: corepack pnpm build
+
+      - name: Start web on localhost:3000
+        working-directory: web
+        run: |
+          set -euo pipefail
+          DATA_FILE="$RUNNER_TEMP/tasks.json" PORT=3000 corepack pnpm start > "$RUNNER_TEMP/web.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf -o /dev/null http://localhost:3000/login; then
+              echo "Web is up at http://localhost:3000"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Web did not start within 30s"
+          cat "$RUNNER_TEMP/web.log"
+          exit 1
+
+      - name: Run Katalon UI tests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/katalon-report"
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:/tmp/project" \
+            -v "$RUNNER_TEMP/katalon-report:/tmp/katalon_report" \
+            -v /dev/shm:/dev/shm \
+            katalonstudio/katalon:latest \
+            katalonc -noSplash -runMode=console \
+              -projectPath="/tmp/project/test-automation/TaskManager/TaskManager.prj" \
+              -testSuitePath="Test Suites/TaskManager UI Tests" \
+              -executionProfile="default" \
+              -browserType="Chrome (headless)" \
+              -apiKey="${{ secrets.KATALON_API_KEY }}" \
+              -reportFolder=/tmp/katalon_report
+
+      - name: Upload Katalon reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: katalon-reports
+          path: |
+            ${{ runner.temp }}/katalon-report
+            ${{ runner.temp }}/web.log
+          if-no-files-found: warn
+          retention-days: 14
