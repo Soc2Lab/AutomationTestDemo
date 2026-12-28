@@ -40,9 +40,9 @@ def main() -> int:
     md: list[str] = []
 
     if not junit_files:
-        md.append("## Katalon UI Tests — ⚠️ Không tìm thấy báo cáo")
+        md.append("## Katalon UI Tests — ⚠️ Report not found")
         md.append("")
-        md.append("Bước chạy Katalon không tạo được `JUnit_Report.xml`. Xem log bước **Run Katalon UI tests**.")
+        md.append("The Katalon step did not produce `JUnit_Report.xml`. Check the **Run Katalon UI tests** step log.")
         text = "\n".join(md) + "\n"
         sys.stdout.write(text)
         if out_file:
@@ -75,7 +75,7 @@ def main() -> int:
     else:
         md.append(f"## Katalon UI Tests — ✅ {passed}/{total} passed")
     md.append("")
-    md.append("| Test | Kết quả | Thời gian | Chi tiết lỗi |")
+    md.append("| Test | Result | Duration | Failure details |")
     md.append("|---|---|---|---|")
     for name, status, time_, detail in cases:
         icon = "✅ PASSED" if status == "PASSED" else f"❌ {status}"
@@ -85,14 +85,14 @@ def main() -> int:
     shots = sorted(p.name for p in junit.parent.glob("*.png"))
     if failed_cases:
         if shots:
-            md.append(f"**Ảnh chụp màn hình lúc fail ({len(shots)}):** " + ", ".join(f"`{s}`" for s in shots))
+            md.append(f"**Failure screenshots ({len(shots)}):** " + ", ".join(f"`{s}`" for s in shots))
         else:
-            md.append("**Ảnh chụp màn hình lúc fail:** không có.")
+            md.append("**Failure screenshots:** none found.")
         md.append("")
-        md.append("Tải artifact **katalon-reports** ở trang run này để xem ảnh, báo cáo HTML và `execution0.log`.")
+        md.append("Download the **katalon-reports** artifact from this run to view the screenshots, the HTML report and `execution0.log`.")
         md.append("")
     elif shots:
-        md.append(f"Ảnh chụp trong report: {len(shots)} file (xem artifact **katalon-reports**).")
+        md.append(f"Screenshots in report: {len(shots)} file(s) (see the **katalon-reports** artifact).")
         md.append("")
 
     text = "\n".join(md) + "\n"

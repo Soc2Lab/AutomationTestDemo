@@ -98,12 +98,12 @@ jobs:
           script: |
             const fs = require('fs');
             const file = process.env.SUMMARY_FILE;
-            let body = '## ❌ Katalon UI Tests thất bại\n\nKhông tìm thấy file tóm tắt, xem log bước **Run Katalon UI tests**.';
+            let body = '## ❌ Katalon UI Tests failed\n\nSummary file not found; see the **Run Katalon UI tests** step log.';
             if (fs.existsSync(file)) {
               body = fs.readFileSync(file, 'utf8');
             }
             const runUrl = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-            body += `\n\n[→ Xem run và tải artifact **katalon-reports**](${runUrl})\n`;
+            body += `\n\n[→ View the run and download the **katalon-reports** artifact](${runUrl})\n`;
             await github.rest.issues.createComment({
               owner: context.repo.owner,
               repo: context.repo.repo,
