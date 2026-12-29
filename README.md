@@ -68,12 +68,16 @@ hoặc bấm tay (workflow_dispatch):
    (dữ liệu ghi ra file tạm của máy chạy CI — không deploy web lên server nào).
 2. Chạy bộ test Katalon bằng Docker image `katalonstudio/katalon` (có sẵn `katalonc` và Chrome),
    trình duyệt `Chrome (headless)`, trỏ vào web vừa dựng qua `--network host`.
-3. Tóm tắt kết quả vào **Job Summary** (bảng PASS/FAIL từng test, lý do lỗi, ảnh chụp khi fail),
-   publish từng test lên tab **Checks** của Pull Request (JUnit), và khi fail thì tự bình luận
-   báo cáo lỗi vào Pull Request.
-4. Upload thư mục báo cáo Katalon (CSV, HTML, `execution0.log`, ảnh chụp khi fail) làm artifact
-   `katalon-reports` (tải về trong tab Actions).
+3. Tóm tắt vào trang **Summary** của run (Actions run detail): mục **Test coverage** dạng
+   biểu đồ ô (`🟩🟩🟩🟥 87.5%`), bảng PASS/FAIL từng test, lý do lỗi, tên ảnh chụp khi fail.
+   Kết quả KHÔNG bình luận/annotate lên Pull Request — PR chỉ có trạng thái xanh/đỏ của
+   check `ui-tests`.
+4. Sinh thêm báo cáo HTML trực quan `Test-Report.html` (thẻ số liệu, biểu đồ vòng coverage,
+   bảng test, ảnh chụp màn hình nhúng sẵn base64) và upload toàn bộ thư mục báo cáo Katalon
+   (CSV, HTML, `execution0.log`, ảnh chụp) làm artifact `katalon-reports` để tải về.
    Katalon trả exit code khác 0 khi có test fail → job tự đỏ; tất cả pass → job xanh.
+   Tên lần chạy (run name) cố định `UI Tests (Katalon) — PR #<số>` hoặc
+   `UI Tests (Katalon) — <nhánh>`, không lấy theo tiêu đề commit/PR.
 
 Cần chuẩn bị một lần:
 
