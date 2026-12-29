@@ -45,7 +45,7 @@ export function TaskBoard() {
   async function handleAdd(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (newTitle.trim() === "") {
-      setAddError("Title is required");
+      setAddError("Please enter a title");
       return;
     }
     const res = await fetch("/api/tasks", {
