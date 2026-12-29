@@ -82,11 +82,12 @@ def failure_markdown(info: dict) -> str:
     if not has_failure_info(info):
         return ""
     parts = []
-    if info["expected"] or info["actual"]:
+    has_expected_actual = bool(info["expected"] or info["actual"])
+    if has_expected_actual:
         parts.append(f"**Expected:** `{info['expected']}` · **Actual:** `{info['actual']}`")
     if info["step"]:
         parts.append(f"**Step:** {info['step']}")
-    if info["cause"] and not parts:
+    if info["cause"] and not has_expected_actual and info["cause"] != info["step"]:
         parts.append(f"**Cause:** {info['cause']}")
     if info["location"]:
         parts.append(f"**Location:** {info['location']}")
@@ -97,14 +98,15 @@ def failure_html(info: dict, raw: str) -> str:
     if not has_failure_info(info):
         return f'<div class="err">{html.escape(raw)}</div>' if raw else '<span class="muted">—</span>'
     parts = []
-    if info["expected"] or info["actual"]:
+    has_expected_actual = bool(info["expected"] or info["actual"])
+    if has_expected_actual:
         parts.append(
             f'<div><span class="lbl">Expected</span><code>{html.escape(info["expected"])}</code></div>'
             f'<div><span class="lbl">Actual</span><code>{html.escape(info["actual"])}</code></div>'
         )
     if info["step"]:
         parts.append(f'<div><span class="lbl">Step</span>{html.escape(info["step"])}</div>')
-    if info["cause"] and not any(p.startswith("<div><span class=\"lbl\">Expected") for p in parts):
+    if info["cause"] and not has_expected_actual and info["cause"] != info["step"]:
         parts.append(f'<div><span class="lbl">Cause</span>{html.escape(info["cause"])}</div>')
     if info["location"]:
         parts.append(f'<div><span class="lbl">Location</span>{html.escape(info["location"])}</div>')
