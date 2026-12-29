@@ -1,7 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -10,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import type { Task } from "@/lib/tasks";
 
 export function TaskBoard() {
-  const router = useRouter();
   const [tasks, setTasks] = useState<Task[]>([]);
+  const deletedIds = useRef<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [newTitle, setNewTitle] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
@@ -25,21 +24,35 @@ export function TaskBoard() {
       const res = await fetch("/api/tasks");
       if (cancelled) return;
       if (res.status === 401) {
-        router.push("/login");
+        window.location.assign("/login");
         return;
       }
-      if (res.ok) setTasks(await res.json());
+      if (res.ok) {
+        const loaded: Task[] = await res.json();
+        if (cancelled) return;
+        // Merge instead of replacing so tasks added/edited while this initial
+        // request was in flight are not wiped out by a stale response.
+        setTasks((prev) => {
+          const byId = new Map<string, Task>();
+          for (const task of loaded) {
+            if (!deletedIds.current.has(task.id)) byId.set(task.id, task);
+          }
+          for (const task of prev) byId.set(task.id, task);
+          return [...byId.values()].sort((a, b) =>
+            a.createdAt.localeCompare(b.createdAt),
+          );
+        });
+      }
       setLoading(false);
     })();
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, []);
 
   async function handleLogout() {
     await fetch("/api/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    window.location.assign("/login");
   }
 
   async function handleAdd(e: React.FormEvent<HTMLFormElement>) {
@@ -97,8 +110,12 @@ export function TaskBoard() {
   }
 
   async function deleteTask(id: string) {
+    deletedIds.current.add(id);
     const res = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
-    if (!res.ok) return;
+    if (!res.ok) {
+      deletedIds.current.delete(id);
+      return;
+    }
     setTasks((prev) => prev.filter((t) => t.id !== id));
   }
 

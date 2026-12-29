@@ -26,16 +26,91 @@ def clean(text: str, limit: int = 500) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
-def failure_detail(message: str) -> str:
+EXCEPTION_CLASS = re.compile(r"^(?:[A-Za-z_$][\w$]*\.)+[A-Za-z_$][\w$]*(?:Exception|Error|Throwable):\s*")
+LOCATION_FRAME = re.compile(r"^at (.+?)\.run\(\1:(\d+)\)$")
+
+
+def strip_exception_class(text: str) -> str:
+    return EXCEPTION_CLASS.sub("", (text or "").strip())
+
+
+def parse_failure(message: str) -> dict:
+    """Pull the useful bits out of a Katalon JUnit failure message:
+    the failed step, the root cause, expected vs actual text, and the script line."""
     lines = [ln.strip() for ln in (message or "").splitlines() if ln.strip()]
-    reason = ""
+    step = ""
     for i, ln in enumerate(lines):
         if ln.lower().startswith("reason:"):
-            reason = lines[i + 1] if i + 1 < len(lines) else ""
+            step = ln.split(":", 1)[1].strip()
+            if not step and i + 1 < len(lines):
+                step = lines[i + 1]
             break
-    if not reason:
-        reason = next((ln for ln in lines if "Exception" in ln or "Error" in ln), lines[0] if lines else "")
-    return clean(reason, 400)
+    step = strip_exception_class(step)
+
+    causes = [strip_exception_class(ln[len("Caused by:"):]) for ln in lines if ln.startswith("Caused by:")]
+    cause = causes[-1] if causes else ""
+    if not step and not cause:
+        step = next((ln for ln in lines if "Exception" in ln or "Error" in ln), lines[0] if lines else "")
+        step = strip_exception_class(step)
+
+    location = ""
+    for ln in lines:
+        m = LOCATION_FRAME.match(ln)
+        if m:
+            location = f"{m.group(1)} (script line {m.group(2)})"
+            break
+
+    expected = actual = ""
+    m = re.search(r"Actual text ['\"](.+?)['\"] and expected text ['\"](.+?)['\"]", cause)
+    if m:
+        actual, expected = m.group(1), m.group(2)
+
+    return {
+        "step": clean(step, 300),
+        "cause": clean(cause, 400),
+        "expected": expected,
+        "actual": actual,
+        "location": location,
+    }
+
+
+def has_failure_info(info: dict) -> bool:
+    return any(info.get(k) for k in ("step", "cause", "expected", "actual", "location"))
+
+
+def failure_markdown(info: dict) -> str:
+    if not has_failure_info(info):
+        return ""
+    parts = []
+    has_expected_actual = bool(info["expected"] or info["actual"])
+    if has_expected_actual:
+        parts.append(f"**Expected:** `{info['expected']}` · **Actual:** `{info['actual']}`")
+    if info["step"]:
+        parts.append(f"**Step:** {info['step']}")
+    if info["cause"] and not has_expected_actual and info["cause"] != info["step"]:
+        parts.append(f"**Cause:** {info['cause']}")
+    if info["location"]:
+        parts.append(f"**Location:** {info['location']}")
+    return "<br>".join(parts)
+
+
+def failure_html(info: dict, raw: str) -> str:
+    if not has_failure_info(info):
+        return f'<div class="err">{html.escape(raw)}</div>' if raw else '<span class="muted">—</span>'
+    parts = []
+    has_expected_actual = bool(info["expected"] or info["actual"])
+    if has_expected_actual:
+        parts.append(
+            f'<div><span class="lbl">Expected</span><code>{html.escape(info["expected"])}</code></div>'
+            f'<div><span class="lbl">Actual</span><code>{html.escape(info["actual"])}</code></div>'
+        )
+    if info["step"]:
+        parts.append(f'<div><span class="lbl">Step</span>{html.escape(info["step"])}</div>')
+    if info["cause"] and not has_expected_actual and info["cause"] != info["step"]:
+        parts.append(f'<div><span class="lbl">Cause</span>{html.escape(info["cause"])}</div>')
+    if info["location"]:
+        parts.append(f'<div><span class="lbl">Location</span>{html.escape(info["location"])}</div>')
+    return '<div class="err">' + "".join(parts) + "</div>"
 
 
 def to_float(value: str) -> float:
@@ -67,9 +142,10 @@ def build_markdown(cases, passed, failed, total, total_time, shots):
     md.append("")
     md.append("| Test | Result | Duration | Failure details |")
     md.append("|---|---|---|---|")
-    for name, status, time_, detail in cases:
+    for name, status, time_, info in cases:
         icon = "✅ PASSED" if status == "PASSED" else f"❌ {status}"
-        md.append(f"| {name} | {icon} | {time_}s | {detail.replace('|', '\\|')} |")
+        detail = failure_markdown(info).replace("|", "\\|") if status != "PASSED" else ""
+        md.append(f"| {name} | {icon} | {time_}s | {detail} |")
     md.append("")
     if shots:
         if failed:
@@ -117,6 +193,9 @@ tr.failed td{background:#fff5f5}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;white-space:nowrap}
 .pill.ok{background:#dcfce7;color:#166534}.pill.bad{background:#fee2e2;color:#991b1b}.pill.other{background:#fef3c7;color:#92400e}
 .err{font-family:Consolas,Menlo,monospace;font-size:12px;color:#b91c1c;word-break:break-word}
+.err > div{padding:2px 0}
+.err .lbl{display:inline-block;min-width:68px;margin-right:8px;color:#64748b;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.err code{background:#fee2e2;border-radius:4px;padding:1px 5px;color:#991b1b}
 .muted{color:#64748b}
 .shots h2{font-size:17px;margin:0 0 12px}
 .shot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
@@ -150,14 +229,15 @@ def build_html(cases, passed, failed, total, total_time, shots, screenshot_dir):
         status_text, status_color = "PASSED", "#16a34a"
 
     rows = []
-    for name, status, time_, detail in cases:
+    for name, status, time_, info in cases:
         if status == "PASSED":
             pill = '<span class="pill ok">PASSED</span>'
             row_cls = "passed-row"
+            err = '<span class="muted">—</span>'
         else:
             pill = f'<span class="pill bad">{html.escape(status)}</span>'
             row_cls = "failed"
-        err = f'<div class="err">{html.escape(detail)}</div>' if detail else '<span class="muted">—</span>'
+            err = failure_html(info, info.get("raw", "") if isinstance(info, dict) else "")
         rows.append(
             f'<tr class="{row_cls}"><td>{html.escape(name)}</td><td>{pill}</td>'
             f'<td class="muted">{html.escape(time_)}s</td><td>{err}</td></tr>'
@@ -288,12 +368,15 @@ def main() -> int:
         status = tc.get("status", "UNKNOWN")
         failure = tc.find("failure")
         error = tc.find("error")
-        detail = ""
+        info = {}
         if failure is not None:
-            detail = failure_detail(failure.get("message", ""))
+            info = parse_failure(failure.get("message", ""))
         elif error is not None:
-            detail = clean(error.get("message", ""), 400)
-        cases.append((name, status, tc.get("time", ""), detail))
+            info = parse_failure(error.get("message", ""))
+        if status != "PASSED" and not info:
+            info = {"step": "", "cause": "", "expected": "", "actual": "", "location": ""}
+        info["raw"] = clean((failure if failure is not None else error).get("message", "") if (failure is not None or error is not None) else "", 400)
+        cases.append((name, status, tc.get("time", ""), info))
 
     total = len(cases)
     passed = sum(1 for c in cases if c[1] == "PASSED")

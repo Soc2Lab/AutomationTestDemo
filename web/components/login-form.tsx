@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -8,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,8 +19,7 @@ export function LoginForm() {
       body: JSON.stringify({ username, password }),
     });
     if (res.ok) {
-      router.push("/");
-      router.refresh();
+      window.location.assign("/");
       return;
     }
     const data = await res.json().catch(() => ({}));
