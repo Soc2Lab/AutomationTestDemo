@@ -1,7 +1,7 @@
 name: UI Tests (Katalon)
 
 # Fixed title for every run instead of the commit / PR branch title.
-run-name: UI Tests (Katalon) — ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}
+run-name: "UI Tests (Katalon) — ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}"
 
 on:
   push:
